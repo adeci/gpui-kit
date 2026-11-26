@@ -894,6 +894,17 @@ impl RenderOnce for Input {
                     sync_focused_input_registry(&state, window, cx);
                 }
             })
+            // A press beside the text (padding, border) focuses the text: the
+            // frame's own focus would show the ring but take no keys.
+            .on_any_mouse_down({
+                let state = state.clone();
+                move |_, window, cx| {
+                    if !window.default_prevented() {
+                        window.prevent_default();
+                        state.focus(window, cx);
+                    }
+                }
+            })
             .when(disabled, |this| {
                 this.capture_any_mouse_down(|_, _, cx| cx.stop_propagation())
             })
